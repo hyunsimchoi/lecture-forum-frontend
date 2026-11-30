@@ -3,8 +3,10 @@ import { Link } from "react-router";
 import { IoIosChatbubbles } from "react-icons/io";
 import Button from "../common/button/Button.tsx";
 import { IoMoon, IoSunny } from "react-icons/io5";
-import { useContext } from "react";
-import { ThemeContext } from "../../contexts/theme/ThemeContext.ts";
+import { useThemeStore } from "../../stores/themeStore.ts";
+import { useAuthStore } from "../../stores/authStore.ts";
+import { RoleType } from "../../types/user.type.ts";
+import { FiSettings } from "react-icons/fi";
 
 const HeaderContainer = styled.header`
     width: 100%;
@@ -39,10 +41,8 @@ const NavGroup = styled.nav`
 `;
 
 function MainHeader() {
-    const context = useContext(ThemeContext);
-    if (!context) {
-        throw new Error("컨텍스트를 불러오는데 실패했습니다.");
-    }
+    const { theme, onChangeTheme } = useThemeStore();
+    const { isLoggedIn, user, logout } = useAuthStore();
 
     return (
         <HeaderContainer>
@@ -53,17 +53,40 @@ function MainHeader() {
                 </Logo>
                 <NavGroup>
                     <Button
-                        color={context.theme === "light" ? "warning" : "info"}
+                        color={theme === "light" ? "warning" : "info"}
                         variant={"icon"}
-                        onClick={context.onChangeTheme}>
-                        {context.theme === "light" ? <IoSunny size={20} /> : <IoMoon size={20} />}
+                        onClick={onChangeTheme}>
+                        {theme === "light" ? <IoSunny size={20} /> : <IoMoon size={20} />}
                     </Button>
-                    <Button as={Link} to={"/auth/signin"} color={"secondary"} variant={"text"}>
-                        로그인
-                    </Button>
-                    <Button as={Link} to={"/auth/signup"} color={"primary"} variant={"contained"}>
-                        회원가입
-                    </Button>
+                    {isLoggedIn ? (
+                        <>
+                            {user && user.role === RoleType.ADMIN && (
+                                <Button color={"primary"} variant={"icon"} as={Link} to={"/admin"}>
+                                    <FiSettings size={20} />
+                                </Button>
+                            )}
+                            <Button color={"error"} variant={"contained"} onClick={logout}>
+                                로그아웃
+                            </Button>
+                        </>
+                    ) : (
+                        <>
+                            <Button
+                                as={Link}
+                                to={"/auth/signin"}
+                                color={"secondary"}
+                                variant={"text"}>
+                                로그인
+                            </Button>
+                            <Button
+                                as={Link}
+                                to={"/auth/signup"}
+                                color={"primary"}
+                                variant={"contained"}>
+                                회원가입
+                            </Button>
+                        </>
+                    )}
                 </NavGroup>
             </HeaderInner>
         </HeaderContainer>
