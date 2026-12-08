@@ -18,6 +18,7 @@ import {
 } from "../../../../schemas/admin/category/adminEditCategorySchema.ts";
 import { useEffect } from "react";
 import adminCategoryApi from "../../../../api/admin/adminCategoryApi.ts";
+import Pagination from "../../../../components/common/pagination/Pagination.tsx";
 
 function AdminCategoryEditPage() {
     const navigate = useNavigate();
@@ -110,6 +111,7 @@ function AdminCategoryEditPage() {
                     </AdminButtonGroup>
                 </AdminForm>
             </Card>
+            <Pagination />
         </AdminContainer>
     );
 }
