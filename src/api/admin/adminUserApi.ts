@@ -27,8 +27,13 @@ const createUser = async (input: AdminCreateUserInputType): Promise<User> => {
     return response.data.data;
 };
 
-const updateUser = async (id: number, input: AdminUpdateUserInputType) => {
+const updateUser = async (id: number, input: AdminUpdateUserInputType): Promise<User> => {
     const response = await axiosInstance.patch(`/admin/user/${id}`, input);
+    return response.data.data;
+};
+
+const deleteUser = async (id: number): Promise<User> => {
+    const response = await axiosInstance.delete(`/admin/user/${id}`);
     return response.data.data;
 };
 
@@ -37,4 +42,5 @@ export default {
     fetchUserById,
     createUser,
     updateUser,
+    deleteUser,
 };
